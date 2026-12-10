@@ -1,0 +1,16 @@
+name = "memoria-vitae"
+main = "worker.js"
+compatibility_date = "2026-12-10"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[r2_buckets]]
+binding = "ARCHIVE_BUCKET"
+bucket_name = "REPLACE_WITH_EXISTING_R2_BUCKET_NAME"
+
+# Set these as Worker secrets/vars in Cloudflare:
+# TELEGRAM_BOT_TOKEN
+# TELEGRAM_WEBHOOK_SECRET
+# ALLOWED_TELEGRAM_USER_ID

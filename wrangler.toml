@@ -8,7 +8,7 @@ binding = "ASSETS"
 
 [[r2_buckets]]
 binding = "ARCHIVE_BUCKET"
-bucket_name = "REPLACE_WITH_EXISTING_R2_BUCKET_NAME"
+bucket_name = "memoriavitae-archive"
 
 # Set these as Worker secrets/vars in Cloudflare:
 # TELEGRAM_BOT_TOKEN

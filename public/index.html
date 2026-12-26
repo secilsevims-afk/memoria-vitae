@@ -272,8 +272,6 @@ button{font:inherit;color:inherit}
 .gadget-led{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acid);box-shadow:0 0 10px var(--acid);margin-right:6px}
 .gadget-player{min-width:172px}
 .gadget-player .gadget-main{font-size:15px}
-.gadget-orb{min-width:0;width:88px;height:88px;padding:0;display:grid;place-items:center;background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.42),rgba(255,255,255,.09) 24%,rgba(181,255,22,.12) 45%,rgba(5,10,8,.72) 76%);border-color:rgba(255,255,255,.43)}
-.gadget-orb span{font-size:27px;color:var(--orange);text-shadow:0 0 20px rgba(255,118,40,.7)}
 .gadget-hint{position:fixed;right:18px;bottom:16px;z-index:7;font:8px 'DM Mono',monospace;letter-spacing:.13em;text-transform:uppercase;color:rgba(224,238,226,.5);pointer-events:none}
 @keyframes float-drift{0%,100%{margin-top:0}50%{margin-top:-10px}}
 @media(prefers-reduced-motion:no-preference){.live-dot{animation:led-pulse 2.8s ease-in-out infinite}@keyframes led-pulse{0%,100%{opacity:1;box-shadow:0 0 5px var(--acid),0 0 13px rgba(181,255,22,.65)}50%{opacity:.58;box-shadow:0 0 2px var(--acid),0 0 6px rgba(181,255,22,.4)}}}
@@ -856,23 +854,6 @@ background-size:min(78%,620px) auto;background-position:50% 48%;background-repea
 .va-counter{min-width:64px;text-align:center;color:rgba(218,225,220,.62);font:11px monospace}
 .va-foot{position:relative;color:rgba(215,225,220,.42);font:10px/1.6 monospace;margin:10px 2px 0;flex-shrink:0}
 @media(max-width:600px){.visual-archive-window{border-radius:22px;padding:16px;height:94vh}.va-board-frame{min-height:220px}.va-floating-image{max-width:82%;max-height:78%}.va-title{margin-top:16px}}
-
-/* Spotify Jam invitation */
-.lr-jam-shell{min-height:310px;display:grid;place-items:center;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,rgba(119,151,23,.16),transparent 48%),linear-gradient(135deg,rgba(24,31,29,.96),rgba(4,8,12,.98));}
-.lr-jam-orbit{position:absolute;width:min(360px,72vw);aspect-ratio:1;border:1px solid rgba(165,217,0,.16);border-radius:50%;box-shadow:0 0 55px rgba(165,217,0,.06),inset 0 0 55px rgba(165,217,0,.04);}
-.lr-jam-orbit:before,.lr-jam-orbit:after{content:"";position:absolute;inset:12%;border:1px solid rgba(165,217,0,.12);border-radius:50%;transform:rotate(42deg) scaleX(.48);}
-.lr-jam-orbit:after{transform:rotate(-42deg) scaleX(.48);}
-.lr-jam-content{position:relative;z-index:1;text-align:center;padding:32px 20px;max-width:520px;}
-.lr-live-mark{display:inline-flex;align-items:center;gap:8px;color:#b7dc48;font:9px monospace;letter-spacing:.2em;}
-.lr-live-mark i{width:7px;height:7px;border-radius:50%;background:#a5d900;box-shadow:0 0 10px #a5d900;animation:lr-live-pulse 1.5s ease-in-out infinite;}
-.lr-join-title{font:italic 700 clamp(42px,7vw,66px)/1 Georgia,serif;margin:18px 0 12px;color:#e3e8df;letter-spacing:-.045em;}
-.lr-jam-copy{font:11px/1.8 monospace;color:rgba(218,225,220,.62);margin:0 auto 24px;max-width:340px;}
-.lr-jam-button{display:inline-flex;align-items:center;gap:18px;padding:14px 19px;border:1px solid rgba(165,217,0,.65);border-radius:3px;background:rgba(125,165,0,.12);color:#c8ed58;text-decoration:none;font:10px monospace;letter-spacing:.12em;transition:background .2s,border-color .2s,transform .2s;}
-.lr-jam-button:hover{background:rgba(125,165,0,.24);border-color:#c8ed58;transform:translateY(-2px);}
-.lr-jam-button span{font-size:15px;}
-.lr-jam-foot{display:block;margin-top:15px;color:rgba(215,225,220,.35);font:8px monospace;letter-spacing:.18em;}
-@keyframes lr-live-pulse{50%{opacity:.35;box-shadow:0 0 2px #a5d900;}}
-@media(prefers-reduced-motion:reduce){.lr-live-mark i{animation:none}}
 
 /* Readability pass: no visible close control, stronger contrast and clearer type. */
 .hh-exp-close{display:none!important}
@@ -1725,61 +1706,112 @@ background-size:min(78%,620px) auto;background-position:50% 48%;background-repea
   margin: 0 0 18px !important;
   line-height: 1.55 !important;
 }
-#listening-room-overlay .lr-jam-shell {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 100% !important;
-  min-height: 300px !important;
-  padding: 18px !important;
-  box-sizing: border-box !important;
+#listening-room-overlay .lr-playlist-shell {
+  position: relative;
+  min-height: 352px;
+  border: 1px solid rgba(205,220,220,.22);
+  border-radius: 18px;
+  overflow: hidden;
+  background: rgba(0,0,0,.34);
 }
-#listening-room-overlay .lr-jam-content {
-  position: relative !important;
-  z-index: 1 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: min(100%, 520px) !important;
-  max-width: 520px !important;
-  min-width: 0 !important;
-  margin: 0 auto !important;
-  padding: 26px 18px !important;
-  box-sizing: border-box !important;
-  text-align: center !important;
+#listening-room-overlay .lr-contributors {
+  position: relative;
+  margin-top: 18px;
 }
-#listening-room-overlay .lr-live-mark { justify-content: center; }
-#listening-room-overlay .lr-join-title {
-  margin: 12px 0 10px !important;
-  font-size: clamp(38px, 6vw, 60px) !important;
+#listening-room-overlay .lr-contributors-title {
+  margin: 0;
+  color: rgba(215,225,220,.58);
+  font: 9px monospace;
+  letter-spacing: .12em;
 }
-#listening-room-overlay .lr-jam-copy {
+#listening-room-overlay .lr-contributor-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  max-height: 128px;
+  margin-top: 10px;
+  overflow-y: auto;
+}
+#listening-room-overlay .lr-contributor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 210px;
+  color: rgba(225,232,225,.82);
+  text-decoration: none;
+}
+#listening-room-overlay .lr-contributor img,
+#listening-room-overlay .lr-contributor-avatar-placeholder {
+  display: grid;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgba(205,220,220,.25);
+  border-radius: 50%;
+  background: rgba(255,255,255,.06);
+  color: #c8ed58;
+  font: 10px monospace;
+  object-fit: cover;
+}
+#listening-room-overlay .lr-contributor-name {
+  overflow: hidden;
+  font: 10px/1.4 monospace;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#listening-room-overlay .lr-contributor-status {
+  margin: 0;
+  color: rgba(215,225,220,.48);
+  font: 9px/1.5 monospace;
+}
+#listening-room-overlay .lr-playlist-embed {
+  display: block;
   width: 100%;
-  max-width: 350px !important;
-  margin: 0 auto 19px !important;
-  line-height: 1.7 !important;
+  height: 352px;
+  border: 0;
+  border-radius: 12px;
 }
-#listening-room-overlay .lr-jam-button {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 12px !important;
-  max-width: 100% !important;
+#listening-room-overlay .lr-playlist-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  position: relative;
+}
+#listening-room-overlay .lr-playlist-invite {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
   min-height: 44px;
-  margin: 0 auto !important;
-  padding: 13px 20px !important;
-  border-radius: 999px !important;
-  text-align: center !important;
-  white-space: normal !important;
-  box-sizing: border-box !important;
+  padding: 12px 18px;
+  border: 1px solid rgba(165,217,0,.65);
+  border-radius: 999px;
+  background: rgba(125,165,0,.12);
+  color: #c8ed58;
+  text-decoration: none;
+  font: 10px monospace;
+  letter-spacing: .1em;
+  transition: background .2s,border-color .2s,transform .2s;
 }
-#listening-room-overlay .lr-jam-foot {
-  margin-top: 12px !important;
-  text-align: center;
+#listening-room-overlay .lr-playlist-invite[hidden] { display: none; }
+#listening-room-overlay .lr-playlist-invite:hover {
+  background: rgba(125,165,0,.24);
+  border-color: #c8ed58;
+  transform: translateY(-2px);
+}
+#listening-room-overlay .lr-playlist-invite span { font-size: 15px; }
+#listening-room-overlay .lr-playlist-foot {
+  color: rgba(215,225,220,.48);
+  font: 9px/1.6 monospace;
+  letter-spacing: .08em;
 }
 #listening-room-overlay .lr-close:focus-visible,
-#listening-room-overlay .lr-jam-button:focus-visible {
+#listening-room-overlay .lr-playlist-invite:focus-visible {
   outline: 2px solid #a5d900;
   outline-offset: 3px;
 }
@@ -1791,8 +1823,9 @@ background-size:min(78%,620px) auto;background-position:50% 48%;background-repea
     padding: 18px !important;
     border-radius: 24px !important;
   }
-  #listening-room-overlay .lr-jam-shell { min-height: 270px !important; padding: 10px !important; }
-  #listening-room-overlay .lr-jam-content { padding: 22px 12px !important; }
+  #listening-room-overlay .lr-playlist-actions { flex-direction: column; align-items: stretch; }
+  #listening-room-overlay .lr-playlist-invite { width: 100%; }
+  #listening-room-overlay .lr-playlist-foot { text-align: center; }
 }
 </style>
 
@@ -1945,12 +1978,9 @@ background-size:min(78%,620px) auto;background-position:50% 48%;background-repea
     <div class="hh-hit hh-prev" role="button" tabindex="0" aria-label="Previous track"></div>
     <button type="button" class="hh-hit hh-play beast-play" aria-label="Play" title="Play"></button>
     <div class="hh-hit hh-next" role="button" tabindex="0" aria-label="Next track"></div>
-    <div class="hh-drag-hint">DRAG</div>
+    <div class="hh-drag-hint">DOUBLE-CLICK TO HIDE &amp; BRING BACK</div>
   </div>
 </section>
-  <div class="float-gadget gadget-orb" data-float style="right:18%;bottom:12%;--tilt:12deg" aria-label="Floating orange orb">
-    <span>✦</span>
-  </div>
 </div>
 <div class="gadget-hint">grab a glass object <span class="chrome-star" aria-hidden="true">✦</span> move it anywhere</div>
 
@@ -2046,17 +2076,30 @@ background-size:min(78%,620px) auto;background-position:50% 48%;background-repea
 <div id="listening-room-overlay" aria-hidden="true">
   <section class="listening-room-window" role="dialog" aria-modal="true" aria-labelledby="lr-heading">
     <div class="lr-topline"><span class="lr-kicker">01 / the listening room</span><button class="lr-close" type="button" aria-label="Close">×</button></div>
-    <h2 class="lr-title" id="lr-heading">listening right now.</h2>
-    <p class="lr-intro">Whatever is playing on my Spotify, you're invited to join.</p>
-    <div class="lr-spotify-shell lr-jam-shell" id="lr-spotify-shell">
-      <div class="lr-jam-orbit" aria-hidden="true"></div>
-      <div class="lr-jam-content">
-        <span class="lr-live-mark"><i></i> LIVE SESSION</span>
-        <p class="lr-join-title">join her.</p>
-        <p class="lr-jam-copy">Come listen with me. The queue is shared, so feel free to add a track.</p>
-        <a class="lr-jam-button" href="https://spotify.link/6lPSZT6637b" target="_blank" rel="noopener noreferrer">JOIN THE SPOTIFY JAM <span aria-hidden="true">↗</span></a>
-        <span class="lr-jam-foot">OPENS IN SPOTIFY</span>
+    <h2 class="lr-title" id="lr-heading">songs we share.</h2>
+    <p class="lr-intro">A shared playlist. Add a track if you want.</p>
+    <div class="lr-spotify-shell lr-playlist-shell" id="lr-spotify-shell">
+      <iframe
+        class="lr-playlist-embed"
+        data-testid="embed-iframe"
+        title="Spotify playlist: Don't You Wanna"
+        src="https://open.spotify.com/embed/playlist/7tubjBvcVG4lWB0y6vXYnD?utm_source=generator&amp;theme=0&amp;si=d314cf8f7f374e44"
+        width="100%"
+        height="352"
+        style="border-radius:12px"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        allowfullscreen
+        loading="lazy"></iframe>
+    </div>
+    <div class="lr-contributors" aria-live="polite">
+      <h3 class="lr-contributors-title">CONTRIBUTORS</h3>
+      <div class="lr-contributor-list" id="lr-contributor-list">
+        <p class="lr-contributor-status">Loading contributors…</p>
       </div>
+    </div>
+    <div class="lr-playlist-actions">
+      <a class="lr-playlist-invite" id="lr-playlist-invite" target="_blank" rel="noopener noreferrer" hidden>OPEN IN SPOTIFY &amp; ADD A SONG <span aria-hidden="true">↗</span></a>
+      <span class="lr-playlist-foot" id="lr-playlist-invite-status" role="status" aria-live="polite">Playlist invite links allow contributors to edit the playlist.</span>
     </div>
   </section>
 </div>
@@ -2378,7 +2421,23 @@ background-size:min(78%,620px) auto;background-position:50% 48%;background-repea
   audio.addEventListener('error', () => { const label = player.querySelector('.hh-artist'); if (label) label.textContent = 'AUDIO ERROR · CHECK FILE'; });
   loadTrack(0);
   const handheld = document.querySelector('.handheld-skin');
-  if (handheld) handheld.addEventListener('dblclick', e => { e.preventDefault(); e.stopPropagation(); });
+  const floatingPlayer = document.querySelector('.audio-beast');
+  const dismissFloatingPlayer = event => {
+    event.preventDefault();
+    event.stopPropagation();
+    audio.pause();
+    if (floatingPlayer) floatingPlayer.hidden = true;
+  };
+  if (floatingPlayer) {
+    floatingPlayer.title = 'Double-click to hide; double-click anywhere to bring it back';
+    floatingPlayer.addEventListener('dblclick', dismissFloatingPlayer);
+  }
+  document.addEventListener('dblclick', event => {
+    if (!floatingPlayer || !floatingPlayer.hidden) return;
+    event.preventDefault();
+    event.stopPropagation();
+    floatingPlayer.hidden = false;
+  });
   const screenTrigger = document.querySelector('.hh-screen-trigger');
   if (handheld && screenTrigger) {
     const expansionPanel = handheld.querySelector('.hh-laser-expansion');
@@ -2398,19 +2457,8 @@ background-size:min(78%,620px) auto;background-position:50% 48%;background-repea
       e.stopPropagation();
       closeExpandedDisplay();
     });
-    if (expansionPanel) expansionPanel.addEventListener('dblclick', e => {
-      e.preventDefault();
-      e.stopPropagation();
-      closeExpandedDisplay();
-    });
-    screenTrigger.addEventListener('dblclick', e => {
-      e.preventDefault();
-      e.stopPropagation();
-      handheld.classList.remove('is-expanded');
-      screenTrigger.setAttribute('aria-expanded', 'false');
-      const panel = handheld.querySelector('.hh-laser-expansion');
-      if (panel) panel.setAttribute('aria-hidden', 'true');
-    });
+    if (expansionPanel) expansionPanel.addEventListener('dblclick', dismissFloatingPlayer);
+    screenTrigger.addEventListener('dblclick', dismissFloatingPlayer);
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && handheld.classList.contains('is-expanded')) {
         closeExpandedDisplay();
@@ -2424,17 +2472,177 @@ background-size:min(78%,620px) auto;background-position:50% 48%;background-repea
   const listeningTile = document.getElementById('listening-room-tile');
   const listeningOverlay = document.getElementById('listening-room-overlay');
   const listeningClose = listeningOverlay?.querySelector('.lr-close');
+  const spotifyContributorList = document.getElementById('lr-contributor-list');
+  const spotifyPlaylistInvite = document.getElementById('lr-playlist-invite');
+  const spotifyPlaylistInviteStatus = document.getElementById('lr-playlist-invite-status');
+  let spotifyContributorsLoading = false;
+  let spotifyInviteLoading = false;
+  let spotifyContributorsRefreshTimer = null;
+
+  function showSpotifyContributorStatus(message) {
+    if (!spotifyContributorList) return;
+    const status = document.createElement('p');
+    status.className = 'lr-contributor-status';
+    status.textContent = message;
+    spotifyContributorList.replaceChildren(status);
+  }
+
+  function renderSpotifyContributors(contributors) {
+    if (!spotifyContributorList) return;
+    if (!contributors.length) {
+      showSpotifyContributorStatus('No contributor profiles found yet.');
+      return;
+    }
+    spotifyContributorList.replaceChildren();
+    contributors.forEach(person => {
+      if (!person || typeof person.displayName !== 'string') return;
+      const name = person.displayName.trim() || 'Spotify user';
+      const item = document.createElement('div');
+      item.className = 'lr-contributor';
+      let imageUrl = null;
+      try {
+        const parsed = new URL(person.imageUrl);
+        if (
+          parsed.protocol === 'https:' &&
+          (parsed.hostname === 'i.scdn.co' || parsed.hostname.endsWith('.scdn.co') ||
+            parsed.hostname.endsWith('.spotifycdn.com'))
+        ) {
+          imageUrl = parsed.href;
+        }
+      } catch (_) {}
+      if (imageUrl) {
+        const image = document.createElement('img');
+        image.src = imageUrl;
+        image.alt = '';
+        image.loading = 'lazy';
+        item.append(image);
+      } else {
+        const placeholder = document.createElement('span');
+        placeholder.className = 'lr-contributor-avatar-placeholder';
+        placeholder.setAttribute('aria-hidden', 'true');
+        placeholder.textContent = name.slice(0, 1).toUpperCase();
+        item.append(placeholder);
+      }
+      const label = document.createElement('span');
+      label.className = 'lr-contributor-name';
+      label.textContent = name;
+      item.append(label);
+      spotifyContributorList.append(item);
+    });
+    if (!spotifyContributorList.childElementCount) {
+      showSpotifyContributorStatus('No contributor profiles found yet.');
+    }
+  }
+
+  async function loadSpotifyContributors() {
+    if (!spotifyContributorList || spotifyContributorsLoading) return;
+    spotifyContributorsLoading = true;
+    try {
+      const response = await fetch('/api/spotify/contributors', {
+        cache: 'no-store',
+        headers: { 'Accept': 'application/json' }
+      });
+      let data;
+      try {
+        data = await response.json();
+      } catch (_) {
+        throw new Error('invalid-contributor-response');
+      }
+      if (!response.ok) {
+        if (data.error === 'spotify_not_connected' || data.error === 'spotify_not_configured') {
+          showSpotifyContributorStatus('Spotify contributor profiles are not connected yet.');
+        } else if (data.error === 'spotify_reauthorization_required') {
+          showSpotifyContributorStatus('Spotify needs to be reconnected by the playlist owner.');
+        } else {
+          showSpotifyContributorStatus('Spotify contributor profiles could not be loaded.');
+        }
+        console.error('Spotify contributor request failed:', data.error || response.status);
+        return;
+      }
+      if (!Array.isArray(data.contributors)) {
+        throw new Error('invalid-contributor-response');
+      }
+      renderSpotifyContributors(data.contributors);
+    } catch (error) {
+      showSpotifyContributorStatus('Spotify contributor profiles could not be loaded.');
+      console.error('Spotify contributor request failed:', error.message);
+    } finally {
+      spotifyContributorsLoading = false;
+    }
+  }
+
+  async function loadSpotifyPlaylistInvite() {
+    if (!spotifyPlaylistInvite || spotifyInviteLoading) return;
+    spotifyInviteLoading = true;
+    try {
+      const response = await fetch('/api/spotify/invite', {
+        cache: 'no-store',
+        headers: { 'Accept': 'application/json' }
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error('invite-request-failed');
+      if (data.url === null) {
+        spotifyPlaylistInvite.removeAttribute('href');
+        spotifyPlaylistInvite.hidden = true;
+        if (spotifyPlaylistInviteStatus) {
+          spotifyPlaylistInviteStatus.textContent = 'The playlist owner needs to set a current Spotify invite link.';
+        }
+        return;
+      }
+      const parsed = new URL(data.url);
+      if (
+        parsed.protocol !== 'https:' ||
+        parsed.hostname !== 'open.spotify.com' ||
+        parsed.pathname !== '/playlist/7tubjBvcVG4lWB0y6vXYnD' ||
+        !parsed.searchParams.get('pt')
+      ) {
+        throw new Error('invalid-invite-response');
+      }
+      spotifyPlaylistInvite.href = parsed.href;
+      spotifyPlaylistInvite.hidden = false;
+      if (spotifyPlaylistInviteStatus) {
+        spotifyPlaylistInviteStatus.textContent = 'Playlist invite links allow contributors to edit the playlist.';
+      }
+    } catch (error) {
+      spotifyPlaylistInvite.removeAttribute('href');
+      spotifyPlaylistInvite.hidden = true;
+      if (spotifyPlaylistInviteStatus) {
+        spotifyPlaylistInviteStatus.textContent = 'The Spotify invite link is temporarily unavailable.';
+      }
+      console.error('Spotify invite request failed:', error.message);
+    } finally {
+      spotifyInviteLoading = false;
+    }
+  }
+
+  function refreshListeningRoomData() {
+    loadSpotifyContributors();
+    loadSpotifyPlaylistInvite();
+  }
+
   function openListeningRoom() {
     if (!listeningOverlay) return;
     listeningOverlay.classList.add('is-open');
     listeningOverlay.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    refreshListeningRoomData();
+    if (spotifyContributorsRefreshTimer) {
+      clearInterval(spotifyContributorsRefreshTimer);
+    }
+    spotifyContributorsRefreshTimer = setInterval(
+      refreshListeningRoomData,
+      15 * 60 * 1000
+    );
   }
   function closeListeningRoom() {
     if (!listeningOverlay) return;
     listeningOverlay.classList.remove('is-open');
     listeningOverlay.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+    if (spotifyContributorsRefreshTimer) {
+      clearInterval(spotifyContributorsRefreshTimer);
+      spotifyContributorsRefreshTimer = null;
+    }
   }
   listeningTile?.addEventListener('click', openListeningRoom);
   listeningTile?.addEventListener('keydown', e => {

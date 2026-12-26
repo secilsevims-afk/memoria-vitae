@@ -1177,6 +1177,14 @@ background-size:min(78%,620px) auto;background-position:50% 48%;background-repea
   #space .empty-grid > .tile{width:88%!important;height:116px!important;min-height:116px!important;max-height:116px!important;justify-self:center!important}
 }
 
+#listening-room-overlay .lr-contributor-list{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;max-height:128px;margin-top:10px;overflow-y:auto}
+#listening-room-overlay .lr-contributor{display:flex;align-items:center;gap:8px;max-width:210px;color:rgba(225,232,225,.82);text-decoration:none}
+#listening-room-overlay .lr-contributor img,#listening-room-overlay .lr-contributor-avatar-placeholder{width:34px;height:34px;flex:none;object-fit:cover;border:1px solid rgba(205,220,220,.25);border-radius:50%}
+#listening-room-overlay .lr-contributor-name{overflow:hidden;font:10px/1.4 monospace;text-overflow:ellipsis;white-space:nowrap}
+#listening-room-overlay .lr-playlist-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;position:relative}
+#listening-room-overlay .lr-playlist-invite{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:44px;padding:12px 18px;border:1px solid rgba(165,217,0,.65);border-radius:999px;background:rgba(125,165,0,.12);color:#c8ed58;text-decoration:none;font:10px monospace;letter-spacing:.1em}
+#listening-room-overlay .lr-playlist-invite[hidden]{display:none}
+#listening-room-overlay .lr-playlist-foot{color:rgba(215,225,220,.48);font:9px/1.6 monospace;letter-spacing:.08em}
 </style>
 <style id="floating-rooms-experiment">
 /* Experimental floating room: preserve the existing glass texture, chrome edges and colors. */
@@ -1780,6 +1788,9 @@ background-size:min(78%,620px) auto;background-position:50% 48%;background-repea
   }
   #listening-room-overlay .lr-playlist-shell { min-height: 270px !important; padding: 10px !important; }
   #listening-room-overlay .lr-playlist-content { padding: 4px 0 !important; gap: 12px !important; }
+  #listening-room-overlay .lr-playlist-actions { flex-direction: column; align-items: stretch; }
+  #listening-room-overlay .lr-playlist-invite { width: 100%; }
+  #listening-room-overlay .lr-playlist-foot { text-align: center; }
 }
 </style>
 
@@ -2188,7 +2199,7 @@ body.listening-room-open .float-field { z-index:1 !important; }
     <div class="hh-hit hh-prev" role="button" tabindex="0" aria-label="Previous track"></div>
     <button type="button" class="hh-hit hh-play beast-play" aria-label="Play" title="Play"></button>
     <div class="hh-hit hh-next" role="button" tabindex="0" aria-label="Next track"></div>
-    <div class="hh-drag-hint">DRAG</div>
+    <div class="hh-drag-hint">DOUBLE-CLICK TO HIDE &amp; BRING BACK</div>
   </div>
   <div class="hh-double-click-hint">double click to hide &amp; bring back</div>
 </section>
@@ -2305,7 +2316,12 @@ body.listening-room-open .float-field { z-index:1 !important; }
           <div class="lr-contributors" id="lr-contributors"></div>
           <ol class="lr-track-list" id="lr-track-list"></ol>
         </section>
+        <div class="lr-contributor-list" id="lr-contributor-list"><p class="lr-contributor-status">Loading contributors…</p></div>
       </div>
+    </div>
+    <div class="lr-playlist-actions">
+      <a class="lr-playlist-invite" id="lr-playlist-invite" target="_blank" rel="noopener noreferrer" hidden>OPEN IN SPOTIFY &amp; ADD A SONG <span aria-hidden="true">↗</span></a>
+      <span class="lr-playlist-foot" id="lr-playlist-invite-status" role="status" aria-live="polite">Playlist invite links allow contributors to edit the playlist.</span>
     </div>
   </section>
 </div>
@@ -2678,19 +2694,8 @@ body.listening-room-open .float-field { z-index:1 !important; }
       e.stopPropagation();
       closeExpandedDisplay();
     });
-    if (expansionPanel) expansionPanel.addEventListener('dblclick', e => {
-      e.preventDefault();
-      e.stopPropagation();
-      closeExpandedDisplay();
-    });
-    screenTrigger.addEventListener('dblclick', e => {
-      e.preventDefault();
-      e.stopPropagation();
-      handheld.classList.remove('is-expanded');
-      screenTrigger.setAttribute('aria-expanded', 'false');
-      const panel = handheld.querySelector('.hh-laser-expansion');
-      if (panel) panel.setAttribute('aria-hidden', 'true');
-    });
+    if (expansionPanel) expansionPanel.addEventListener('dblclick', dismissFloatingPlayer);
+    screenTrigger.addEventListener('dblclick', dismissFloatingPlayer);
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && handheld.classList.contains('is-expanded')) {
         closeExpandedDisplay();
@@ -2704,12 +2709,168 @@ body.listening-room-open .float-field { z-index:1 !important; }
   const listeningTile = document.getElementById('listening-room-tile');
   const listeningOverlay = document.getElementById('listening-room-overlay');
   const listeningClose = listeningOverlay?.querySelector('.lr-close');
+  const spotifyContributorList = document.getElementById('lr-contributor-list');
+  const spotifyPlaylistInvite = document.getElementById('lr-playlist-invite');
+  const spotifyPlaylistInviteStatus = document.getElementById('lr-playlist-invite-status');
+  let spotifyContributorsLoading = false;
+  let spotifyInviteLoading = false;
+  let spotifyContributorsRefreshTimer = null;
+
+  function showSpotifyContributorStatus(message) {
+    if (!spotifyContributorList) return;
+    const status = document.createElement('p');
+    status.className = 'lr-contributor-status';
+    status.textContent = message;
+    spotifyContributorList.replaceChildren(status);
+  }
+
+  function renderSpotifyContributors(contributors) {
+    if (!spotifyContributorList) return;
+    if (!contributors.length) {
+      showSpotifyContributorStatus('No contributor profiles found yet.');
+      return;
+    }
+    spotifyContributorList.replaceChildren();
+    contributors.forEach(person => {
+      if (!person || typeof person.displayName !== 'string') return;
+      const name = person.displayName.trim() || 'Spotify user';
+      const item = document.createElement('div');
+      item.className = 'lr-contributor';
+      let imageUrl = null;
+      try {
+        const parsed = new URL(person.imageUrl);
+        if (
+          parsed.protocol === 'https:' &&
+          (parsed.hostname === 'i.scdn.co' || parsed.hostname.endsWith('.scdn.co') ||
+            parsed.hostname.endsWith('.spotifycdn.com'))
+        ) {
+          imageUrl = parsed.href;
+        }
+      } catch (_) {}
+      if (imageUrl) {
+        const image = document.createElement('img');
+        image.src = imageUrl;
+        image.alt = '';
+        image.loading = 'lazy';
+        item.append(image);
+      } else {
+        const placeholder = document.createElement('span');
+        placeholder.className = 'lr-contributor-avatar-placeholder';
+        placeholder.setAttribute('aria-hidden', 'true');
+        placeholder.textContent = name.slice(0, 1).toUpperCase();
+        item.append(placeholder);
+      }
+      const label = document.createElement('span');
+      label.className = 'lr-contributor-name';
+      label.textContent = name;
+      item.append(label);
+      spotifyContributorList.append(item);
+    });
+    if (!spotifyContributorList.childElementCount) {
+      showSpotifyContributorStatus('No contributor profiles found yet.');
+    }
+  }
+
+  async function loadSpotifyContributors() {
+    if (!spotifyContributorList || spotifyContributorsLoading) return;
+    spotifyContributorsLoading = true;
+    try {
+      const response = await fetch('/api/spotify/contributors', {
+        cache: 'no-store',
+        headers: { 'Accept': 'application/json' }
+      });
+      let data;
+      try {
+        data = await response.json();
+      } catch (_) {
+        throw new Error('invalid-contributor-response');
+      }
+      if (!response.ok) {
+        if (data.error === 'spotify_not_connected' || data.error === 'spotify_not_configured') {
+          showSpotifyContributorStatus('Spotify contributor profiles are not connected yet.');
+        } else if (data.error === 'spotify_reauthorization_required') {
+          showSpotifyContributorStatus('Spotify needs to be reconnected by the playlist owner.');
+        } else {
+          showSpotifyContributorStatus('Spotify contributor profiles could not be loaded.');
+        }
+        console.error('Spotify contributor request failed:', data.error || response.status);
+        return;
+      }
+      if (!Array.isArray(data.contributors)) {
+        throw new Error('invalid-contributor-response');
+      }
+      renderSpotifyContributors(data.contributors);
+    } catch (error) {
+      showSpotifyContributorStatus('Spotify contributor profiles could not be loaded.');
+      console.error('Spotify contributor request failed:', error.message);
+    } finally {
+      spotifyContributorsLoading = false;
+    }
+  }
+
+  async function loadSpotifyPlaylistInvite() {
+    if (!spotifyPlaylistInvite || spotifyInviteLoading) return;
+    spotifyInviteLoading = true;
+    try {
+      const response = await fetch('/api/spotify/invite', {
+        cache: 'no-store',
+        headers: { 'Accept': 'application/json' }
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error('invite-request-failed');
+      if (data.url === null) {
+        spotifyPlaylistInvite.removeAttribute('href');
+        spotifyPlaylistInvite.hidden = true;
+        if (spotifyPlaylistInviteStatus) {
+          spotifyPlaylistInviteStatus.textContent = 'The playlist owner needs to set a current Spotify invite link.';
+        }
+        return;
+      }
+      const parsed = new URL(data.url);
+      if (
+        parsed.protocol !== 'https:' ||
+        parsed.hostname !== 'open.spotify.com' ||
+        parsed.pathname !== '/playlist/7tubjBvcVG4lWB0y6vXYnD' ||
+        !parsed.searchParams.get('pt')
+      ) {
+        throw new Error('invalid-invite-response');
+      }
+      spotifyPlaylistInvite.href = parsed.href;
+      spotifyPlaylistInvite.hidden = false;
+      if (spotifyPlaylistInviteStatus) {
+        spotifyPlaylistInviteStatus.textContent = 'Playlist invite links allow contributors to edit the playlist.';
+      }
+    } catch (error) {
+      spotifyPlaylistInvite.removeAttribute('href');
+      spotifyPlaylistInvite.hidden = true;
+      if (spotifyPlaylistInviteStatus) {
+        spotifyPlaylistInviteStatus.textContent = 'The Spotify invite link is temporarily unavailable.';
+      }
+      console.error('Spotify invite request failed:', error.message);
+    } finally {
+      spotifyInviteLoading = false;
+    }
+  }
+
+  function refreshListeningRoomData() {
+    loadSpotifyContributors();
+    loadSpotifyPlaylistInvite();
+  }
+
   function openListeningRoom() {
     if (!listeningOverlay) return;
     listeningOverlay.classList.add('is-open');
     listeningOverlay.setAttribute('aria-hidden', 'false');
     document.body.classList.add('listening-room-open');
     document.body.style.overflow = 'hidden';
+    refreshListeningRoomData();
+    if (spotifyContributorsRefreshTimer) {
+      clearInterval(spotifyContributorsRefreshTimer);
+    }
+    spotifyContributorsRefreshTimer = setInterval(
+      refreshListeningRoomData,
+      15 * 60 * 1000
+    );
   }
   function closeListeningRoom() {
     if (!listeningOverlay) return;
@@ -2717,6 +2878,10 @@ body.listening-room-open .float-field { z-index:1 !important; }
     listeningOverlay.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('listening-room-open');
     document.body.style.overflow = '';
+    if (spotifyContributorsRefreshTimer) {
+      clearInterval(spotifyContributorsRefreshTimer);
+      spotifyContributorsRefreshTimer = null;
+    }
   }
   listeningTile?.addEventListener('click', openListeningRoom);
   listeningTile?.addEventListener('keydown', e => {

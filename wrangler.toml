@@ -8,9 +8,26 @@ binding = "ASSETS"
 
 [[r2_buckets]]
 binding = "ARCHIVE_BUCKET"
-bucket_name = "REPLACE_WITH_EXISTING_R2_BUCKET_NAME"
+bucket_name = "memoriavitae-archive"
 
 # Set these as Worker secrets/vars in Cloudflare:
 # TELEGRAM_BOT_TOKEN
 # TELEGRAM_WEBHOOK_SECRET
 # ALLOWED_TELEGRAM_USER_ID
+# SPOTIFY_CLIENT_ID
+# SPOTIFY_CLIENT_SECRET
+# SPOTIFY_OAUTH_STATE_SECRET (at least 32 random bytes)
+# SPOTIFY_TOKEN_ENCRYPTION_KEY (at least 32 random bytes)
+# Register this Spotify redirect URI: https://memoria-vitae.secilsevims.workers.dev/api/spotify/callback
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[observability]
+enabled = true
+redact_query_string = true
+head_sampling_rate = 1
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 0.1

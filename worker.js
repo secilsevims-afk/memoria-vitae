@@ -27,6 +27,25 @@ async function telegramMessage(env, chatId, text) {
     body: JSON.stringify({ chat_id: chatId, text })
   });
 }
+function getSpotifyJamUrl(text) {
+  if (typeof text !== "string") return null;
+  const match = text.match(/https?:\/\/[^\s<>]+/i);
+  if (!match) return null;
+  const candidate = match[0].replace(/[),.!?\]}]+$/, "");
+  try {
+    const parsed = new URL(candidate);
+    const host = parsed.hostname.toLowerCase();
+    const isShortLink = host === "spotify.link";
+    const isJamPath =
+      (host === "open.spotify.com" ||
+       host === "spotify.com" ||
+       host.endsWith(".spotify.com")) &&
+      /^\/jam(?:\/|$)/i.test(parsed.pathname);
+    return (isShortLink || isJamPath) ? parsed.href : null;
+  } catch (_) {
+    return null;
+  }
+}
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -71,6 +90,16 @@ export default {
         Number(b.timestamp || 0) - Number(a.timestamp || 0)
       );
       return json({ messages: messages.slice(0, 60) }, request);
+    }
+    // Current Spotify Jam link
+    if (path === "/api/jam" && request.method === "GET") {
+      const stored = await env.ARCHIVE_BUCKET.get("settings/spotify-jam.json");
+      if (!stored) return json({ url: null }, request);
+      try {
+        return json(await stored.json(), request);
+      } catch (_) {
+        return json({ url: null }, request);
+      }
     }
     // Anonymous 3 AM messages
     if (path === "/api/3am" && request.method === "POST") {
@@ -148,6 +177,30 @@ export default {
           env,
           chatId,
           `Arşivde ${result.objects.length} görsel var.\n${url.origin}/api/images`
+        );
+        return new Response("OK");
+      }
+      // Detect and save Spotify Jam links
+      const jamUrl = getSpotifyJamUrl(message.text || message.caption || "");
+      if (jamUrl) {
+        const timestamp = Number(message.date) || Math.floor(Date.now() / 1000);
+        await env.ARCHIVE_BUCKET.put(
+          "settings/spotify-jam.json",
+          JSON.stringify({
+            url: jamUrl,
+            timestamp,
+            updatedAt: new Date(timestamp * 1000).toISOString()
+          }),
+          {
+            httpMetadata: {
+              contentType: "application/json; charset=utf-8"
+            }
+          }
+        );
+        await telegramMessage(
+          env,
+          chatId,
+          "Spotify Jam bağlantısı güncellendi. Sitedeki Listening Room artık bu bağlantıyı kullanıyor. ✦"
         );
         return new Response("OK");
       }

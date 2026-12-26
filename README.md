@@ -1,6 +1,5 @@
-# Memoria Vitae — recovered project
+# Memoria Vitae
 
-Recovered from the supplied older ZIP frontend and Cloudflare Worker source text.
 
 ## Files
 - `public/index.html` — recovered legacy UI (large single-file app)
@@ -14,5 +13,3 @@ Recovered from the supplied older ZIP frontend and Cloudflare Worker source text
 3. Configure `ALLOWED_TELEGRAM_USER_ID` as a Worker variable.
 4. Verify the original Telegram webhook URL/secret and R2 binding before deployment.
 5. Test routes and static assets in a staging Worker first.
-
-This is a recovered older frontend plus backend source; it is not verified byte-for-byte against Cloudflare version `72f183d9`.
